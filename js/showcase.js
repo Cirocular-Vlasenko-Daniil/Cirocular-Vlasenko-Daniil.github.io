@@ -1,5 +1,5 @@
-import { editions, collectionsEnabled } from './editions.js?v=1f6e30f9';
-import { bindLangSwitch, getLang, t } from './i18n.js?v=1f6e30f9';
+import { editions, collectionsEnabled } from './editions.js?v=ee3e8cce';
+import { bindLangSwitch, getLang, t } from './i18n.js?v=ee3e8cce';
 
 const shelf = document.querySelector('.shelf');
 const filters = document.querySelector('.filters');
@@ -142,6 +142,9 @@ shelf.addEventListener('click', event => {
   book.style.setProperty('--page-ratio', cover.naturalWidth ? cover.naturalHeight / cover.naturalWidth : reading.square ? 1 : 1.414);
   const share = reader.querySelector('[data-share]');
   share.dataset.share = new URL('library/' + reading.id + '/', document.querySelector('link[rel=canonical]').href).href;
+  const details = reader.querySelector('#edition-details');
+  details.href = 'library/' + reading.id + '/';
+  details.textContent = getLang() === 'en' ? 'Details' : 'Подробнее';
   share.dataset.title = reading.title[getLang() === 'en' ? 1 : 0];
   share.textContent = getLang() === 'en' ? 'Share' : 'Поделиться';
   reader.showModal();
@@ -155,6 +158,19 @@ pagesButton.onclick = () => showPage(page);
 backButton.onclick = () => showPage(page, true);
 previous.onclick = () => showPage(page - 2);
 next.onclick = () => showPage(page === 1 ? 2 : page + 2);
+// Only dismiss a gesture that starts and finishes on the backdrop.
+function onBackdrop(event) {
+  if (event.target !== reader) return false;
+  const box = reader.getBoundingClientRect();
+  return event.clientX < box.left || event.clientX >= box.right ||
+    event.clientY < box.top || event.clientY >= box.bottom;
+}
+let pressedBackdrop = false;
+reader.addEventListener('pointerdown', event => { pressedBackdrop = onBackdrop(event); });
+reader.addEventListener('click', event => {
+  if (pressedBackdrop && onBackdrop(event)) reader.close();
+  pressedBackdrop = false;
+});
 reader.querySelector('#close-reader').onclick = () => reader.close();
 reader.addEventListener('keydown', event => {
   if (backButton.getAttribute('aria-pressed') === 'true') return;
