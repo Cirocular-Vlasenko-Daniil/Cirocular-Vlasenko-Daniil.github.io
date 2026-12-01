@@ -1,13 +1,13 @@
-import { markerPath, markerHeight } from './bullets.js?v=ee3e8cce';
+import { markerPath, markerHeight } from './bullets.js?v=f296b4a1';
 // Движок вёрстки: документ -> список примитивов (display list) в мм.
 // Примитивы: text {x,y(базовая линия),s,key,size,fill} · rect · line · image · ph (заглушка, только редактор)
 
-import { PT, BLOCKS, textAngle, lineWidth, pageSf, getPage, pairOf, spreadBgOf, spreadGridOf, isCover, pageCount, gutterOf, creepOf } from './model.js?v=ee3e8cce';
-import { t } from './i18n.js?v=ee3e8cce';
-import { W, fontKey, avgCharW, xHeight, capHeight } from './fonts.js?v=ee3e8cce';
-import { parseText, countChars } from './md.js?v=ee3e8cce';
-import { fitRect, assets } from './images.js?v=ee3e8cce';
-import { qrGrid, gridPath } from './qr.js?v=ee3e8cce';
+import { PT, BLOCKS, textAngle, lineWidth, pageSf, getPage, pairOf, spreadBgOf, spreadGridOf, isCover, pageCount, gutterOf, creepOf } from './model.js?v=f296b4a1';
+import { t } from './i18n.js?v=f296b4a1';
+import { W, fontKey, avgCharW, xHeight, capHeight } from './fonts.js?v=f296b4a1';
+import { parseText, countChars } from './md.js?v=f296b4a1';
+import { fitRect, assets } from './images.js?v=f296b4a1';
+import { qrGrid, gridPath } from './qr.js?v=f296b4a1';
 
 const INK = '#000000';
 const GRAY = '#6b6b6b';

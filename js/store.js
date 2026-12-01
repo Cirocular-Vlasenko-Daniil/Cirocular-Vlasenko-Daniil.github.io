@@ -1,4 +1,4 @@
-import { editions } from './editions.js?v=ee3e8cce';
+import { editions } from './editions.js?v=f296b4a1';
 // IndexedDB: документ и картинки хранятся раздельно, чтобы не переписывать мегабайты на каждое нажатие
 
 // Autosave each gallery copy independently; never replace the regular draft.

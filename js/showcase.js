@@ -1,5 +1,5 @@
-import { editions, collectionsEnabled } from './editions.js?v=ee3e8cce';
-import { bindLangSwitch, getLang, t } from './i18n.js?v=ee3e8cce';
+import { editions, collectionsEnabled } from './editions.js?v=f296b4a1';
+import { bindLangSwitch, getLang, t } from './i18n.js?v=f296b4a1';
 
 const shelf = document.querySelector('.shelf');
 const filters = document.querySelector('.filters');
