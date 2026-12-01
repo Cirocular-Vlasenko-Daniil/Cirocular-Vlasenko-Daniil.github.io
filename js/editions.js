@@ -9,6 +9,23 @@ export const collectionsEnabled = false;
 // lang — язык оригинала; file нужен, если .zine лежит не в library/<id>.zine.
 export const editions = [
   {
+    "id": "robot-david-galaxy",
+    "lang": "en",
+    "file": "library/The Chugadart's David Robot.zine",
+    "back": "poster",
+    "collection": "studio",
+    "mat": "rose",
+    "title": [
+      "Robot David Galaxy Zine",
+      "Robot David Galaxy Zine"
+    ],
+    "author": "Сhugadart",
+    "desc": [
+      "Есть ли у андроида душа? Иллюстрированный англоязычный зин о культуре, вере и духе искусственного интеллекта.",
+      "Can an android have a soul? An illustrated zine about culture, faith and the spirit of artificial intelligence."
+    ]
+  },
+  {
     "id": "300-days",
     "lang": "ru",
     "file": "library/300 с лишним дней в году/300 с лишним дней в году.zine",

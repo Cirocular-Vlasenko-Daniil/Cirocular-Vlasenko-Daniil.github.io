@@ -2,7 +2,7 @@
 // для en ищется в словаре EN. Подстановки: t('Колонка {n}', { n: 2 }).
 // Выбор языка общий для стартовой страницы и редактора (localStorage, с запасным вариантом).
 
-import { EN } from './i18n-en.js?v=663c9ae4';
+import { EN } from './i18n-en.js?v=45b4bd8b';
 
 const KEY = 'zine-lang';
 let lang = (() => {
