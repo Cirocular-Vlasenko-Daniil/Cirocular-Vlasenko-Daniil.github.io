@@ -27,14 +27,21 @@ button {font:inherit;color:inherit;cursor:pointer}
 .submissions {margin:40px 0 0;padding:22px 0;border-block:1px solid #aaa89e;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .submissions h2 {font:700 22px/1.2 Text,sans-serif;text-transform:none;letter-spacing:-.025em;color:inherit;margin:0 0 5px}
 .prototype-note {margin:12px 0 24px;font-size:11px}
-#reader {box-sizing:border-box;width:min(760px,96vw);max-width:96vw;color:#211f1b;background:#f5f3eb;border:1px solid;padding:0}
+#reader {box-sizing:border-box;width:min(980px,96vw);max-width:96vw;color:#211f1b;background:#f5f3eb;border:1px solid;padding:0}
 #reader::backdrop {background:#25231ee0}
 #reader header,#reader footer {display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:12px}
 #reader h2 {font:700 20px/1.15 Text;text-transform:none;color:inherit;letter-spacing:0;margin:0}
 #reader button {border:1px solid;background:transparent;padding:8px 12px}
 #reader button:disabled {opacity:.35;cursor:default}
 .reading-page {background:#d4d1c8;padding:12px;display:grid;place-items:center}
-.reading-page img {max-width:100%;max-height:65vh;object-fit:contain;box-shadow:1px 3px 8px #29251e30}
+.reader-book {position:relative;display:flex;max-width:100%;min-width:0;box-shadow:1px 3px 8px #29251e30}
+.reader-book img {display:block;width:auto;height:auto;max-width:100%;max-height:65vh}
+.reader-book img[hidden] {display:none}
+.reader-book.spread img {max-width:50%;min-width:0;object-fit:contain}
+.reader-book.spread::after {
+  content:"";position:absolute;inset:0 auto 0 50%;width:clamp(8px,1.5vw,18px);transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(35,28,21,.12) 45%,rgba(35,28,21,.19) 50%,rgba(35,28,21,.07) 60%,transparent);
+}
 #reader output {font:12px UI}
 @media(max-width:720px){.masthead{display:block;padding:32px 0 22px}.masthead p{margin-top:14px;font-size:15px}.shelf{grid-template-columns:1fr;gap:32px}.stage{aspect-ratio:1.5}.shelf h3{font-size:30px}.meta{margin-top:12px}.submissions{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.stage img{transition:none}}

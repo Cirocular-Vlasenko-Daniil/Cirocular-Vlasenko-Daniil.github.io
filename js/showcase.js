@@ -1,5 +1,5 @@
-import { editions, collectionsEnabled } from './editions.js?v=45b4bd8b';
-import { bindLangSwitch, getLang, t } from './i18n.js?v=45b4bd8b';
+import { editions, collectionsEnabled } from './editions.js?v=aa0c2d77';
+import { bindLangSwitch, getLang, t } from './i18n.js?v=aa0c2d77';
 
 const shelf = document.querySelector('.shelf');
 const filters = document.querySelector('.filters');
@@ -75,6 +75,14 @@ function showPage(number, back = false) {
   pagesButton.setAttribute('aria-pressed', String(!back));
   backButton.setAttribute('aria-pressed', String(back));
   reader.querySelector('footer').hidden = back;
+  const paired = !back && page > 1 && page < 8;
+  const facing = reader.querySelector('#facing-page');
+  facing.hidden = !paired;
+  image.parentElement.classList.toggle('spread', paired);
+  if (paired) {
+    facing.alt = title + ' · ' + t('Страница {n}', {n:page + 1});
+    facing.src = 'library/' + reading.id + '/' + (page + 1) + '.webp';
+  }
   if (back) {
     image.alt = title + ' · ' + backLabel(reading);
     image.src = 'library/' + reading.id + '/back.webp';
@@ -82,7 +90,7 @@ function showPage(number, back = false) {
   }
   image.alt = title + ' · ' + t('Страница {n}', {n:page});
   image.src = 'library/' + reading.id + '/' + page + '.webp';
-  reader.querySelector('#position').textContent = page + ' / 8';
+  reader.querySelector('#position').textContent = (paired ? page + '–' + (page + 1) : page) + ' / 8';
   previous.disabled = page === 1;
   next.disabled = page === 8;
 }
@@ -102,14 +110,14 @@ shelf.addEventListener('click', event => {
 });
 pagesButton.onclick = () => showPage(page);
 backButton.onclick = () => showPage(page, true);
-previous.onclick = () => showPage(page - 1);
-next.onclick = () => showPage(page + 1);
+previous.onclick = () => showPage(page - 2);
+next.onclick = () => showPage(page === 1 ? 2 : page + 2);
 reader.querySelector('#close-reader').onclick = () => reader.close();
 reader.addEventListener('keydown', event => {
   if (backButton.getAttribute('aria-pressed') === 'true') return;
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
   event.preventDefault();
-  showPage(page + (event.key === 'ArrowRight' ? 1 : -1));
+  (event.key === 'ArrowRight' ? next : previous).click();
 });
 bindLangSwitch(document.querySelector('.lang'), renderShelf);
 renderShelf();
