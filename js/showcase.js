@@ -1,5 +1,5 @@
-import { editions, collectionsEnabled } from './editions.js?v=aa0c2d77';
-import { bindLangSwitch, getLang, t } from './i18n.js?v=aa0c2d77';
+import { editions, collectionsEnabled } from './editions.js?v=1f6e30f9';
+import { bindLangSwitch, getLang, t } from './i18n.js?v=1f6e30f9';
 
 const shelf = document.querySelector('.shelf');
 const filters = document.querySelector('.filters');
@@ -41,7 +41,16 @@ function renderShelf() {
     if (edition.author || edition.created) {
       const credit = document.createElement('div');
       credit.className = 'credit';
-      if (edition.author) credit.append(t('Автор') + ': ' + edition.author);
+      if (edition.author) {
+        credit.append(t('Автор') + ': ');
+        if (edition.authorUrl) {
+          const link = document.createElement('a');
+          link.href = edition.authorUrl;
+          link.rel = 'author';
+          link.textContent = edition.author;
+          credit.append(link);
+        } else credit.append(edition.author);
+      }
       if (edition.created) {
         const date = new Date(edition.created + 'T00:00:00Z');
         if (!Number.isNaN(date.valueOf()) && date.toISOString().slice(0,10) === edition.created) {
@@ -64,7 +73,26 @@ function renderShelf() {
   for (const [button,label] of [[previous,'Предыдущая страница'],[next,'Следующая страница']]) button.setAttribute('aria-label', t(label));
   document.querySelector('#close-reader').setAttribute('aria-label',t('Закрыть'));
 }
-function showPage(number, back = false) {
+// Keep decoded pages for the currently open edition.
+const pages = new Map();
+let turn = 0;
+
+function preparePage(key, priority = 'low') {
+  if (!pages.has(key)) {
+    const image = new Image();
+    image.fetchPriority = priority;
+    image.src = 'library/' + reading.id + '/' + key + '.webp';
+    const ready = image.decode().then(() => image, () => {
+      if (pages.get(key) === ready) pages.delete(key);
+      return image; // The visible img can retry or show its alt text.
+    });
+    pages.set(key, ready);
+  }
+  return pages.get(key);
+}
+
+async function showPage(number, back = false) {
+  const request = ++turn;
   page = Math.max(1, Math.min(8, number));
   const title = reading.title[getLang() === 'en' ? 1 : 0];
   reader.querySelector('#reader-title').textContent = title;
@@ -77,22 +105,21 @@ function showPage(number, back = false) {
   reader.querySelector('footer').hidden = back;
   const paired = !back && page > 1 && page < 8;
   const facing = reader.querySelector('#facing-page');
-  facing.hidden = !paired;
-  image.parentElement.classList.toggle('spread', paired);
-  if (paired) {
-    facing.alt = title + ' · ' + t('Страница {n}', {n:page + 1});
-    facing.src = 'library/' + reading.id + '/' + (page + 1) + '.webp';
-  }
-  if (back) {
-    image.alt = title + ' · ' + backLabel(reading);
-    image.src = 'library/' + reading.id + '/back.webp';
-    return;
-  }
-  image.alt = title + ' · ' + t('Страница {n}', {n:page});
-  image.src = 'library/' + reading.id + '/' + page + '.webp';
-  reader.querySelector('#position').textContent = (paired ? page + '–' + (page + 1) : page) + ' / 8';
   previous.disabled = page === 1;
   next.disabled = page === 8;
+  const keys = back ? ['back'] : paired ? [page, page + 1] : [page];
+  const loaded = await Promise.all(keys.map(key => preparePage(key, 'high')));
+  if (request !== turn || !reader.open) return;
+  // Switch both pages together instead of displaying a half-loaded spread.
+  image.alt = title + ' · ' + (back ? backLabel(reading) : t('Страница {n}', {n:page}));
+  image.src = loaded[0].src;
+  if (paired) {
+    facing.alt = title + ' · ' + t('Страница {n}', {n:page + 1});
+    facing.src = loaded[1].src;
+  }
+  facing.hidden = !paired;
+  image.parentElement.classList.toggle('spread', paired);
+  reader.querySelector('#position').textContent = (paired ? page + '–' + (page + 1) : page) + ' / 8';
 }
 filters.addEventListener('click', event => {
   const button = event.target.closest('[data-filter]');
@@ -105,8 +132,24 @@ shelf.addEventListener('click', event => {
   const card = event.target.closest('[data-read]')?.closest('[data-edition]');
   if (!card) return;
   reading = editions.find(e => e.id === card.dataset.edition);
-  showPage(1);
+  pages.clear();
+  const book = reader.querySelector('.reader-book');
+  book.classList.remove('spread');
+  reader.querySelector('#facing-page').hidden = true;
+  const cover = card.querySelector('.stage img');
+  reader.querySelector('#page-image').src = cover.src;
+  reader.querySelector('#position').textContent = '1 / 8';
+  book.style.setProperty('--page-ratio', cover.naturalWidth ? cover.naturalHeight / cover.naturalWidth : reading.square ? 1 : 1.414);
+  const share = reader.querySelector('[data-share]');
+  share.dataset.share = new URL('library/' + reading.id + '/', document.querySelector('link[rel=canonical]').href).href;
+  share.dataset.title = reading.title[getLang() === 'en' ? 1 : 0];
+  share.textContent = getLang() === 'en' ? 'Share' : 'Поделиться';
   reader.showModal();
+  showPage(1);
+  for (let n = 2; n <= 8; n++) preparePage(n, n <= 3 ? 'high' : 'low');
+});
+reader.addEventListener('close', () => {
+  if (!reader.open) { turn++; pages.clear(); }
 });
 pagesButton.onclick = () => showPage(page);
 backButton.onclick = () => showPage(page, true);

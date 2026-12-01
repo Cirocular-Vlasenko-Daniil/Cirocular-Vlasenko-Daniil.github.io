@@ -3,25 +3,28 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Витрина зинов — 10 minute zine</title>
-  <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="css/landing.css?v=aa0c2d77"><link rel="stylesheet" href="css/showcase.css?v=aa0c2d77">
+  <link rel="canonical" href="https://10minutezine.com/library.html"><meta name="description" content="Читайте авторские зины онлайн: стихи, фотография, музыка и иллюстрации. Листайте издания или открывайте их копии в редакторе.">
+  <link rel="icon" href="favicon.svg"><link rel="stylesheet" href="css/landing.css?v=1f6e30f9"><link rel="stylesheet" href="css/showcase.css?v=1f6e30f9">
 </head>
 <body>
 <header class="bar"><a class="logo" href="ru/"><i></i>10 minute zine</a><div class="bar-right"><div class="lang" aria-label="Language"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button></div><a data-i18n class="bar-cta" href="editor.html">В редактор ↗</a></div></header>
 <main class="showcase">
   <div class="masthead"><h1 class="library-title" data-i18n>Витрина <em>зинов</em></h1><p data-i18n>Маленькие издания из одного листа. Листайте онлайн или откройте свою копию в редакторе.</p></div>
   <div class="catalog-head"><div class="filters" role="group" aria-label="Коллекции"></div><span id="count" aria-live="polite"></span></div>
-  <div class="shelf"><!-- edition-links --><a href="/library/robot-david-galaxy/">Robot David Galaxy Zine</a>
-<a href="/library/300-days/">300 с лишним дней в году</a>
-<a href="/library/preparing/">Preparing...</a>
-<a href="/library/guide/">Зин за 10 минут</a><!-- /edition-links --></div>
+  <div class="shelf"><!-- edition-links --><article><a class="stage rose" href="/library/robot-david-galaxy/" aria-label="Robot David Galaxy Zine"><img src="/library/robot-david-galaxy/1.webp" alt=""></a><h3><a href="/library/robot-david-galaxy/">Robot David Galaxy Zine</a></h3><div class="credit"><a href="https://t.me/the_chugadart" rel="author">Сhugadart</a></div><p>Есть ли у андроида душа? Иллюстрированный англоязычный зин о культуре, вере и духе искусственного интеллекта.</p></article>
+<article><a class="stage sky" href="/library/300-days/" aria-label="300 с лишним дней в году"><img src="/library/300-days/1.webp" alt=""></a><h3><a href="/library/300-days/">300 с лишним дней в году</a></h3><div class="credit">card kingdom · 2026-10-17</div><p>слегка кривой-косой
+зато первый и свой 🤲🏻</p></article>
+<article><a class="stage rose" href="/library/preparing/" aria-label="Preparing..."><img src="/library/preparing/1.webp" alt=""></a><h3><a href="/library/preparing/">Preparing...</a></h3><p>Как звучат гонки во дворе и что общего у картины «Move» с гитарным риффом? Фрагменты интервью Loudness Blog о записи EP «Preparing...» проекта pixel in space. Музыка — pixel in space, дизайн — Даниил Власенко.</p></article>
+<article><a class="stage lilac" href="/library/guide/" aria-label="Зин за 10 минут"><img src="/library/guide/1.webp" alt=""></a><h3><a href="/library/guide/">Зин за 10 минут</a></h3><p>Пример из редактора: как сверстать, напечатать и сложить первый зин.</p></article><!-- /edition-links --></div>
   <aside class="submissions"><div><h2 data-i18n>Предложить свой зин</h2><p data-i18n>Пришлите файл .zine и пару строк о работе. Издания для библиотеки отбираются вручную.</p></div><a id="contact" data-i18n href="ru/contact.html">Контакты →</a></aside>
 
 </main>
 <dialog id="reader" aria-labelledby="reader-title">
-  <header><h2 id="reader-title"></h2><button id="close-reader" aria-label="Закрыть читалку">Закрыть ×</button></header>
+  <header><h2 id="reader-title"></h2><button type="button" data-share>Поделиться</button><button id="close-reader" aria-label="Закрыть читалку">Закрыть ×</button></header>
   <div id="reader-views" hidden><button type="button" id="view-pages"></button><button type="button" id="view-back"></button></div>
   <div class="reading-page"><div class="reader-book"><img id="page-image" alt=""><img id="facing-page" alt="" hidden></div></div>
   <footer><button id="prev" aria-label="Предыдущая страница">←</button><output aria-live="polite" id="position"></output><button id="next" aria-label="Следующая страница">→</button></footer>
 </dialog>
-<script type="module" src="js/showcase.js?v=aa0c2d77"></script>
+<script type="module" src="js/showcase.js?v=1f6e30f9"></script>
+<script type="module" src="js/share.js?v=1f6e30f9"></script>
 </body></html>
