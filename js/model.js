@@ -1,6 +1,6 @@
 // Модель документа, форматы и геометрия. Все размеры — в миллиметрах.
 
-import { t, getLang } from './i18n.js?v=f296b4a1';
+import { t, getLang } from './i18n.js?v=66d6c1d0';
 
 export const PT = 25.4 / 72; // мм в одном пункте
 
@@ -309,6 +309,24 @@ export function setBookletPages(doc, n) {
 }
 
 // Дописывает недостающие поля (старые сохранения, импорт)
+// Старые файлы могут содержать фоны без параметров кадрирования и растра.
+function normalizeBackground(bg) {
+  const number = (value, fallback) => {
+    if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return fallback;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : fallback;
+  };
+  const zoom = number(bg.zoom, 1);
+  return {
+    ...bg,
+    zoom: zoom > 0 ? zoom : 1,
+    px: number(bg.px, 0.5),
+    py: number(bg.py, 0.5),
+    grain: Math.min(1.2, Math.max(0.15, number(bg.grain, 0.4))),
+    blur: number(bg.blur, 0),
+  };
+}
+
 export function normalize(d) {
   const b = blankDoc();
   const doc = { ...b, ...d, fonts: { ...b.fonts, ...d.fonts }, colors: { ...b.colors, ...d.colors }, hf: { ...b.hf, ...d.hf } };
@@ -329,6 +347,9 @@ export function normalize(d) {
     s.spreadBg = { ...(s.spreadBg || {}) };
     s.spreadGrid = { ...(s.spreadGrid || {}) };
     if (s.coverBg) { s.spreadBg[7] ||= s.coverBg; delete s.coverBg; }
+    for (const [key, bg] of Object.entries(s.spreadBg)) {
+      if (bg?.asset) s.spreadBg[key] = normalizeBackground(bg);
+    }
     return s;
   });
   // ранние бета-брошюры: размер задавался листом (A4 → A5, A3 → A4, Letter → ½ Letter)
@@ -339,6 +360,7 @@ export function normalize(d) {
 // v1: блоки стопкой на всю ширину с полем rows, «пустое место» — отдельный блок.
 // Переводим на сетку: стопка -> x=0, w=3, spacer -> пустые ячейки.
 function migratePage(page) {
+  if (page.bg?.asset) page.bg = normalizeBackground(page.bg);
   let y = 0;
   const out = [];
   for (const b of page.blocks) {

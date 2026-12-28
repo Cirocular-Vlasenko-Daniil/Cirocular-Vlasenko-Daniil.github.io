@@ -1,9 +1,9 @@
 // Вставка целого Markdown-текста: раскладывает его по полосам,
 // подбирая высоту каждого блока и перенося остаток текста на следующую полосу.
 
-import { BLOCKS, mkBlock, pageCount } from './model.js?v=f296b4a1';
-import { pageLayout, buildBlock } from './layout.js?v=f296b4a1';
-import { parseBlocks } from './md.js?v=f296b4a1';
+import { BLOCKS, mkBlock, pageCount } from './model.js?v=66d6c1d0';
+import { pageLayout, buildBlock } from './layout.js?v=66d6c1d0';
+import { parseBlocks } from './md.js?v=66d6c1d0';
 
 const HSIZE = { 1: 'L', 2: 'M', 3: 'S' };
 
