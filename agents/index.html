@@ -17,7 +17,7 @@
   <meta property="og:image:alt" content="Folded paper zines and their print sheet, in red and blue ink">
   <meta name="twitter:card" content="summary_large_image">
   <title>10 Minute Zine for Agents — Make printable zines locally</title>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"10 Minute Zine for Agents","url":"https://10minutezine.com/agents/","sameAs":"https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill","description":"Turn drafts into folded mini-zines, square zines and booklets. Run the local Skill to export a print-ready PDF and an optional editable .zine project.","applicationCategory":"DesignApplication","operatingSystem":"macOS, Linux","softwareVersion":"0.3.20","downloadUrl":"https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/releases/download/v0.3.20/10minutezine-agents-v0320.zip","image":"https://10minutezine.com/agents/cover.jpg","isAccessibleForFree":true}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"10 Minute Zine for Agents","url":"https://10minutezine.com/agents/","sameAs":"https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill","description":"Turn drafts into folded mini-zines, square zines and booklets. Run the local Skill to export a print-ready PDF and an optional editable .zine project.","applicationCategory":"DesignApplication","operatingSystem":"macOS, Linux","softwareVersion":"0.3.22","downloadUrl":"https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/releases/download/v0.3.22/10minutezine-agents-v0322.zip","image":"https://10minutezine.com/agents/cover.jpg","isAccessibleForFree":true}</script>
   <style>
     :root { color-scheme: light; --paper: #fbf4e6; --ink: #20243a; --blue: #273b91; --red: #972e29; --rule: #ab9d8f; --white: #fffaf0; }
     *, *::before, *::after { box-sizing: border-box; }
@@ -73,15 +73,15 @@
       <h1>Turn a draft into a printable zine.</h1>
       <p class="lead">Give your agent a manuscript, a field guide or a game handout. The Skill lays it out in the 10 Minute Zine editor and makes a PDF with pages arranged for printing and folding.</p>
       <p>Everything runs on your machine. Ask for a reading PDF or an editable <code>.zine</code> to keep working on the layout.</p>
-      <div class="actions"><a class="button" href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/releases/download/v0.3.20/10minutezine-agents-v0320.zip">Download Skill v0.3.20</a><a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill">View source on GitHub</a></div>
-      <p class="note">Free preview · <a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/releases/tag/v0.3.20">Release notes and checksum</a></p>
+      <div class="actions"><a class="button" href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/releases/download/v0.3.22/10minutezine-agents-v0322.zip">Download Skill v0.3.22</a><a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill">View source on GitHub</a></div>
+      <p class="note">Free download · <a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/releases/tag/v0.3.22">Release notes and checksum</a></p>
     </div>
     <img class="cover" src="/agents/cover.jpg" width="1280" height="640" alt="Folded paper mini-zines and an unfolded print sheet in blue and red ink">
   </div>
   <section aria-labelledby="formats">
     <h2 id="formats">Find the right fold</h2>
     <div class="formats">
-      <article><h3>Classic mini-zine</h3><p>Eight pages from one sheet. A pocket format for guides, poems, game rules and short works.</p></article>
+      <article><h3>Classic mini-zine</h3><p>Eight pages from one sheet. A pocket format for guides, poems and game rules. The agent plans both sides by default, with a poster or a second zine on the reverse.</p></article>
       <article><h3>Square zine</h3><p>Eight square panels for photos, comics or illustrated stories. Add a map or a poster on the reverse if the piece calls for it.</p></article>
       <article><h3>Stapled booklet</h3><p>A multi-sheet format for work that needs more room. Use the local browser workflow for booklet layout.</p></article>
     </div>
@@ -94,7 +94,7 @@
       <li>Give it a draft and a format. For example, “Make an eight-page A4 field guide with a small observation table. Return the print PDF, reading PDF and editable project.”</li>
     </ol>
     <div class="workflows">
-      <article><h3>Text, tables and grids</h3><p>Run with Node.js 22 or newer from the extracted directory.</p><pre><code>node scripts/create.mjs examples/night.json first --read --project</code></pre><a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/blob/main/docs/usage.md">Print and folding guide</a></article>
+      <article><h3>Text, tables and grids</h3><p>Run this single-sided example from the extracted directory with Node.js 22 or newer.</p><pre><code>node scripts/create.mjs examples/night.json first --read --project</code></pre><a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/blob/main/docs/usage.md">Print and folding guide</a></article>
       <article><h3>Images, spreads and foldouts</h3><p>Use Python 3.9+ with desktop Chrome or Chromium on macOS or Linux.</p><pre><code>python3 scripts/browser.py examples/studio.json studio --read --project</code></pre><a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/blob/main/docs/browser.md">Local editor guide</a></article>
     </div>
   </section>
