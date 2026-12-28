@@ -1,38 +1,110 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="canonical" href="https://10minutezine.com/agents/">
-<meta name="robots" content="index,follow">
-<title>10 Minute Zine for Agents | Print an eight-page zine</title>
-<meta name="description" content="Use the 10 Minute Zine Skill to turn text into a folded eight-page PDF locally. Try the Node.js example or request an editable project.">
-<style>
-body{margin:0;background:#faf7ef;color:#172335;font:1.1rem/1.55 system-ui}
-main{max-width:44rem;margin:5vh auto;padding:1.25rem}
-header{border-top:5px solid;padding-top:1rem;display:flex;justify-content:space-between}
-h1{font-size:clamp(2.3rem,7vw,4.8rem);line-height:1;letter-spacing:-.05em}
-a,h2{color:#165d59}a{font-weight:700;text-underline-offset:.2em}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#172335;color:white;padding:1rem}
-figure{display:grid;grid-template-columns:repeat(4,1fr);margin:2rem 0;background:#165d59;gap:1px;border:1px solid #165d59}
-b{background:#fffdf7;padding:.85rem;text-align:center;font-size:1.5rem}
-b:nth-child(-n+4){transform:rotate(180deg)}b:last-child{background:#165d59;color:white}
-</style>
-<main>
-<header><a href="/">10 Minute Zine</a><span>Agents · 0.3.20 preview</span></header>
-<h1>One sheet, eight pages.</h1>
-<p>Give your agent a short manuscript or a topic. The Skill lays out a pocket zine with text, tables and grids. Text zines run locally with Node.js. Use a local browser for images, posters, square zines, stapled booklets and editable imports.</p>
-<figure aria-label="Sheet layout with the top row upside down"><b>5</b><b>4</b><b>3</b><b>2</b><b>6</b><b>7</b><b>8</b><b>1</b></figure>
-<p><a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/releases/download/v0.3.20/10minutezine-agents-v0320.zip">Download Skill v0.3.20 (ZIP)</a> · <a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/releases/tag/v0.3.20">Release notes and checksum</a></p>
-<h2>Install the Skill</h2>
-<p>Extract the complete package in a workspace with Node.js 22 or newer. Select the ten-minute-zine folder in your agent’s skill manager or ask it to follow <a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/blob/v0.3.20/SKILL.md">the Skill instructions</a>. Keep the scripts, fonts and engine together.</p>
-<h2>Try a night walk</h2>
-<p>From the extracted folder, run the example with a fresh output path.</p>
-<pre>node scripts/create.mjs examples/night.json first --read --project</pre>
-<p>Print print.pdf single-sided in landscape at 100%. The optional flags add read.pdf in reading order and project.zine for editing. Page 8 includes an editable credit.</p>
-<p><a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/blob/v0.3.20/docs/usage.md">Folding and editing guide</a> · <a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/blob/v0.3.20/docs/interface.md">JSON fields</a> · <a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/blob/v0.3.20/docs/verification.md">Test status</a></p>
-<h2>Try the full editor workflow</h2>
-<p>With Python 3.9+ and desktop Chrome or Chromium on macOS or Linux, create a sheet with a reverse poster.</p>
-<pre>python3 scripts/browser.py examples/studio.json gallery --read --project</pre>
-<p><a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/blob/v0.3.20/docs/browser.md">Editor setup and limitations</a></p>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn drafts into folded mini-zines, square zines and booklets. Run the local Skill to export a print-ready PDF and an optional editable .zine project.">
+  <link rel="canonical" href="https://10minutezine.com/agents/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="10 Minute Zine">
+  <meta property="og:title" content="10 Minute Zine for Agents — Make printable zines locally">
+  <meta property="og:description" content="Turn drafts into folded mini-zines, square zines and booklets. Run the local Skill to export a print-ready PDF and an optional editable .zine project.">
+  <meta property="og:url" content="https://10minutezine.com/agents/">
+  <meta property="og:image" content="https://10minutezine.com/agents/cover.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Folded paper zines and their print sheet, in red and blue ink">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>10 Minute Zine for Agents — Make printable zines locally</title>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"10 Minute Zine for Agents","url":"https://10minutezine.com/agents/","sameAs":"https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill","description":"Turn drafts into folded mini-zines, square zines and booklets. Run the local Skill to export a print-ready PDF and an optional editable .zine project.","applicationCategory":"DesignApplication","operatingSystem":"macOS, Linux","softwareVersion":"0.3.20","downloadUrl":"https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/releases/download/v0.3.20/10minutezine-agents-v0320.zip","image":"https://10minutezine.com/agents/cover.jpg","isAccessibleForFree":true}</script>
+  <style>
+    :root { color-scheme: light; --paper: #fbf4e6; --ink: #20243a; --blue: #273b91; --red: #972e29; --rule: #ab9d8f; --white: #fffaf0; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 system-ui, sans-serif; }
+    a { color: var(--blue); text-underline-offset: .22em; }
+    a:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+    .wrap { width: min(72rem, calc(100% - 3rem)); margin-inline: auto; }
+    header, footer { border-block: 1px solid var(--rule); }
+    header .wrap, footer .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .45rem 1.5rem; padding-block: .8rem; }
+    header a { color: var(--ink); font-weight: 750; }
+    nav { display: flex; gap: 1.25rem; }
+    main { padding-block: 3.2rem; }
+    h1, h2 { font-family: Georgia, serif; line-height: 1.04; letter-spacing: -.045em; margin: 0 0 .9rem; }
+    h1 { max-width: 13ch; font-size: clamp(3rem, 7.2vw, 6.1rem); }
+    h2 { font-size: clamp(2rem, 4.5vw, 3.5rem); }
+    h3 { margin: 0 0 .45rem; line-height: 1.3; font-size: 1.15rem; }
+    p { margin: 0 0 1rem; }
+    .kicker { color: var(--red); font: 700 .83rem/1.4 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .11em; margin-bottom: .9rem; }
+    .hero { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.75rem, 4vw, 4.5rem); align-items: center; padding-block: .5rem 3.2rem; }
+    .hero p { max-width: 34rem; }
+    .lead { font-size: clamp(1.1rem, 2vw, 1.34rem); }
+    .cover { width: 100%; height: auto; display: block; border: 1px solid var(--rule); background: var(--white); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; margin-block: 1.35rem .5rem; }
+    .button { background: var(--blue); color: white; padding: .65rem 1rem; font-weight: 670; text-decoration: none; }
+    .button:hover { background: var(--red); }
+    .note { font-size: .9rem; }
+    section { padding-block: 2.3rem; border-top: 1px solid var(--rule); }
+    .formats, .workflows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.3rem; }
+    .formats article { border-top: .22rem solid var(--red); padding-top: .85rem; }
+    .workflows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .workflows article { background: var(--white); padding: 1.05rem; border: 1px solid var(--rule); min-width: 0; }
+    pre { margin: .8rem 0; padding: .85rem; background: var(--ink); color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
+    ol { max-width: 46rem; padding-left: 1.35rem; }
+    li + li { margin-top: .45rem; }
+    details { border-bottom: 1px solid var(--rule); padding-block: .8rem; max-width: 48rem; }
+    details p { margin: .6rem 0 .25rem; }
+    summary { cursor: pointer; font-weight: 700; }
+    @media (max-width: 48rem) { .hero { grid-template-columns: 1fr; } .formats, .workflows { grid-template-columns: 1fr; } main { padding-block: 1.7rem; } }
+    @media (max-width: 23rem) { .wrap { width: calc(100% - 1.5rem); } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="/">10 Minute Zine</a>
+    <nav aria-label="Project links"><a href="/editor.html">Web editor</a><a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill">GitHub</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <p class="kicker">10 Minute Zine for Agents</p>
+      <h1>Turn a draft into a printable zine.</h1>
+      <p class="lead">Give your agent a manuscript, a field guide or a game handout. The Skill lays it out in the 10 Minute Zine editor and makes a PDF with pages arranged for printing and folding.</p>
+      <p>Everything runs on your machine. Ask for a reading PDF or an editable <code>.zine</code> to keep working on the layout.</p>
+      <div class="actions"><a class="button" href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/releases/download/v0.3.20/10minutezine-agents-v0320.zip">Download Skill v0.3.20</a><a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill">View source on GitHub</a></div>
+      <p class="note">Free preview · <a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/releases/tag/v0.3.20">Release notes and checksum</a></p>
+    </div>
+    <img class="cover" src="/agents/cover.jpg" width="1280" height="640" alt="Folded paper mini-zines and an unfolded print sheet in blue and red ink">
+  </div>
+  <section aria-labelledby="formats">
+    <h2 id="formats">Find the right fold</h2>
+    <div class="formats">
+      <article><h3>Classic mini-zine</h3><p>Eight pages from one sheet. A pocket format for guides, poems, game rules and short works.</p></article>
+      <article><h3>Square zine</h3><p>Eight square panels for photos, comics or illustrated stories. Add a map or a poster on the reverse if the piece calls for it.</p></article>
+      <article><h3>Stapled booklet</h3><p>A multi-sheet format for work that needs more room. Use the local browser workflow for booklet layout.</p></article>
+    </div>
+  </section>
+  <section aria-labelledby="start">
+    <h2 id="start">Make your first zine</h2>
+    <ol>
+      <li>Extract the ZIP and give your agent the entire <code>ten-minute-zine</code> folder.</li>
+      <li>Install it as a folder-based Skill or ask the agent to follow <a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/blob/main/SKILL.md">SKILL.md</a>. The agent needs local file and command access.</li>
+      <li>Give it a draft and a format. For example, “Make an eight-page A4 field guide with a small observation table. Return the print PDF, reading PDF and editable project.”</li>
+    </ol>
+    <div class="workflows">
+      <article><h3>Text, tables and grids</h3><p>Run with Node.js 22 or newer from the extracted directory.</p><pre><code>node scripts/create.mjs examples/night.json first --read --project</code></pre><a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/blob/main/docs/usage.md">Print and folding guide</a></article>
+      <article><h3>Images, spreads and foldouts</h3><p>Use Python 3.9+ with desktop Chrome or Chromium on macOS or Linux.</p><pre><code>python3 scripts/browser.py examples/studio.json studio --read --project</code></pre><a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/blob/main/docs/browser.md">Local editor guide</a></article>
+    </div>
+  </section>
+  <section aria-labelledby="questions">
+    <h2 id="questions">Before you print</h2>
+    <details><summary>Which files will I get?</summary><p><code>print.pdf</code> is arranged for printing and folding. <code>--read</code> adds a PDF in reading order and <code>--project</code> saves the editable <code>.zine</code>.</p></details>
+    <details><summary>Does my manuscript leave my computer?</summary><p>The Skill runs the layout and PDF export locally without uploading your files. Any separate sharing or processing by your agent depends on the host you choose.</p></details>
+    <details><summary>Where can I see the layout options?</summary><p>Explore the <a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/blob/main/docs/layouts.md">layout examples</a>, <a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/blob/main/docs/interface.md">command and JSON reference</a> and <a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill/blob/main/docs/verification.md">test notes</a> on GitHub.</p></details>
+  </section>
 </main>
+<footer><div class="wrap"><a href="/">10 Minute Zine</a><a href="https://github.com/Cirocular-Vlasenko-Daniil/10-minute-zine-skill">Source and documentation on GitHub</a></div></footer>
+</body>
 </html>
