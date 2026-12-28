@@ -1,6 +1,6 @@
 // Модель документа, форматы и геометрия. Все размеры — в миллиметрах.
 
-import { t, getLang } from './i18n.js?v=3ea9d21e';
+import { t, getLang } from './i18n.js?v=e91e060c';
 
 export const PT = 25.4 / 72; // мм в одном пункте
 

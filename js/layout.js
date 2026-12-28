@@ -1,13 +1,13 @@
-import { markerPath, markerHeight } from './bullets.js?v=3ea9d21e';
+import { markerPath, markerHeight } from './bullets.js?v=e91e060c';
 // Движок вёрстки: документ -> список примитивов (display list) в мм.
 // Примитивы: text {x,y(базовая линия),s,key,size,fill} · rect · line · image · ph (заглушка, только редактор)
 
-import { PT, BLOCKS, textAngle, lineWidth, pageSf, getPage, pairOf, spreadBgOf, spreadGridOf, isCover, pageCount, gutterOf, creepOf } from './model.js?v=3ea9d21e';
-import { t } from './i18n.js?v=3ea9d21e';
-import { W, fontKey, avgCharW, xHeight, capHeight } from './fonts.js?v=3ea9d21e';
-import { parseText, countChars } from './md.js?v=3ea9d21e';
-import { fitRect, assets } from './images.js?v=3ea9d21e';
-import { qrGrid, gridPath } from './qr.js?v=3ea9d21e';
+import { PT, BLOCKS, textAngle, lineWidth, pageSf, getPage, pairOf, spreadBgOf, spreadGridOf, isCover, pageCount, gutterOf, creepOf } from './model.js?v=e91e060c';
+import { t } from './i18n.js?v=e91e060c';
+import { W, fontKey, avgCharW, xHeight, capHeight } from './fonts.js?v=e91e060c';
+import { parseText, countChars } from './md.js?v=e91e060c';
+import { fitRect, assets } from './images.js?v=e91e060c';
+import { qrGrid, gridPath } from './qr.js?v=e91e060c';
 
 const INK = '#000000';
 const GRAY = '#6b6b6b';
@@ -253,7 +253,7 @@ function layoutTable(b, { w, h }, T, fonts, ink, paper, width) {
       const inner = Math.max(0, widths[c] - 2 * pad);
       const paras = value.split('\n').map(text => ({ kind: 'p', runs: [{ t: text }] }));
       const text = layoutText(paras, { ...style, w: inner, h: Infinity, keyOf: () => key, fill: reverse ? paper : ink, align });
-      return { ...text, key, reverse };
+      return { ...text, key, header, reverse };
     });
     const rowHeight = Math.max(1, ...cells.map(cell => cell.lines)) * style.lead + 2 * pad;
     const bottom = Math.min(h, y + rowHeight);
@@ -265,7 +265,12 @@ function layoutTable(b, { w, h }, T, fonts, ink, paper, width) {
       editAreas.push({ key:r + ':' + c, x, y, w:widths[c], h:bottom-y });
       if (cell.reverse) items.push({ t: 'rect', x, y, w: widths[c], h: bottom - y, fill: ink, joinFill: true });
       // layoutText aligns the x-height at the top; reserve room for capitals.
-      const top = y + pad + (capHeight(key) - xHeight(key)) * style.size;
+      const cap = capHeight(key) * style.size;
+      const xHeightOffset = cap - xHeight(key) * style.size;
+      // Заголовок центрируем по группе строк после расчёта высоты всей строки.
+      const textHeight = cap + Math.max(0, cell.lines - 1) * style.lead;
+      const inset = cell.header ? Math.max(0, (rowHeight - textHeight) / 2) : pad;
+      const top = y + inset + xHeightOffset;
       for (const it of cell.items) {
         if (top + it.y + style.size * 0.25 > bottom || W(key, it.s, style.size) > widths[c] - 2 * pad + 0.001) {
           overflow = true;
@@ -650,24 +655,52 @@ function bleedItem(it, bl) {
   };
 }
 
-// На дробной координате два соседних прямоугольника сглаживаются независимо.
-// Подкладываем краску только там, где соприкасаются две сплошные заливки одного цвета.
+const EDGE_EPSILON = 1e-6;
+
+function touchingEdge(a, b) {
+  for (const [axis, length, cross, breadth] of [['x', 'w', 'y', 'h'], ['y', 'h', 'x', 'w']]) {
+    const edge = Math.max(a[axis], b[axis]);
+    const end = Math.min(a[axis] + a[length], b[axis] + b[length]);
+    if (Math.abs(end - edge) > EDGE_EPSILON) continue;
+    const start = Math.max(a[cross], b[cross]);
+    const overlap = Math.min(a[cross] + a[breadth], b[cross] + b[breadth]) - start;
+    if (overlap > EDGE_EPSILON) return { axis, length, cross, breadth, edge, start, overlap };
+  }
+  return null;
+}
+
+export function blockJoins(boxes) {
+  const edges = [], sides = new Map();
+  for (const [i, a] of boxes.entries()) {
+    for (const b of boxes.slice(i + 1)) {
+      if (!a.b.ex && !b.b.ex) continue;
+      const join = touchingEdge(a, b);
+      if (!join) continue;
+      edges.push(join);
+      // Убираем обводку целой стороны, только если сосед закрывает всю сторону.
+      for (const box of [a, b]) {
+        if (join.overlap < box[join.breadth] - EDGE_EPSILON) continue;
+        const starts = Math.abs(box[join.axis] - join.edge) <= EDGE_EPSILON;
+        const side = join.axis === 'x' ? (starts ? 'l' : 'r') : (starts ? 't' : 'b');
+        if (!sides.has(box.b.id)) sides.set(box.b.id, new Set());
+        sides.get(box.b.id).add(side);
+      }
+    }
+  }
+  return { edges, sides };
+}
+
+// Подложка застыковывает сплошные заливки там, где два сглаженных края пропускают бумагу.
 function fillSeams(rects) {
   const seams = [];
   for (const [i, a] of rects.entries()) {
     for (const b of rects.slice(i + 1)) {
-      if (a.fill !== b.fill) continue;
-      for (const [axis, length, cross, breadth] of [['x', 'w', 'y', 'h'], ['y', 'h', 'x', 'w']]) {
-        const edge = Math.max(a[axis], b[axis]);
-        const end = Math.min(a[axis] + a[length], b[axis] + b[length]);
-        if (Math.abs(end - edge) > 1e-6) continue;
-        const start = Math.max(a[cross], b[cross]);
-        const overlap = Math.min(a[cross] + a[breadth], b[cross] + b[breadth]) - start;
-        const inset = Math.min(0.5, a[length], b[length]);
-        if (overlap <= 1e-6 || inset <= 1e-6) continue;
-        seams.push({ t: 'rect', [axis]: edge - inset, [length]: 2 * inset,
-          [cross]: start, [breadth]: overlap, fill: a.fill });
-      }
+      const join = touchingEdge(a, b);
+      if (!join) continue;
+      const { axis, length, cross, breadth, edge, start, overlap } = join;
+      const inset = Math.min(0.5, a[length], b[length]);
+      if (inset > EDGE_EPSILON) seams.push({ t: 'rect', [axis]: edge - inset, [length]: 2 * inset,
+        [cross]: start, [breadth]: overlap, fill: b.fill });
     }
   }
   return seams;

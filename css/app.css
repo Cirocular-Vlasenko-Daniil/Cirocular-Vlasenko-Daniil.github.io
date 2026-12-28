@@ -114,10 +114,15 @@ body.dnd .page svg .row { opacity: 1; }
 .sw.custom::after { content: '+'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--ink); pointer-events: none; }
 
 .blk { position: absolute; cursor: pointer; touch-action: none; }
-@media (hover: hover) { .blk:hover { outline: 1px dashed var(--mute); } }
-.blk.sel { outline: 1px solid var(--ink); }
+.blk::after {
+  content: ''; position: absolute; inset: -1px; pointer-events: none;
+  border: 1px dashed transparent;
+  border-width: var(--outline-t, 1px) var(--outline-r, 1px) var(--outline-b, 1px) var(--outline-l, 1px);
+}
+@media (hover: hover) { .blk:hover::after { border-color: var(--mute); } }
+.blk.sel::after { border-style: solid; border-color: var(--ink); }
 .blk.sel.pan { cursor: move; }
-.blk.over { outline: 1px dashed var(--err); }
+.blk.over::after { border-style: dashed; border-color: var(--err); }
 .blk .grip, .blk .rs { position: absolute; background: var(--ink); display: none; }
 .blk.sel .grip { display: block; }
 @media (hover: hover) { .blk:hover .grip { display: block; } }

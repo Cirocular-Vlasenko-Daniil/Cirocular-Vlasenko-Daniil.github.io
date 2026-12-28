@@ -1,19 +1,19 @@
-import { editionFile } from './editions.js?v=3ea9d21e';
-import { markerHeight } from './bullets.js?v=3ea9d21e';
-import { editColumn, closeInline, refreshInline } from './inline.js?v=3ea9d21e';
-import * as M from './model.js?v=3ea9d21e';
-import { t as tr, getLang, bindLangSwitch } from './i18n.js?v=3ea9d21e';
-import { initAnalytics, track } from './analytics.js?v=3ea9d21e';
-import { fontKey, cssFont, capHeight, xHeight, initFonts, ensureFont, fontList, hasFont, previewFont } from './fonts.js?v=3ea9d21e';
-import { pageDL, pageLayout, cellAt } from './layout.js?v=3ea9d21e';
-import { randomPalette } from './palette.js?v=3ea9d21e';
-import { pageSVG, svgInner } from './render.js?v=3ea9d21e';
-import { assets, importImage, registerAsset, setOnReady, makeSampleAsset, effectiveDpi, dimsOf, containZoom } from './images.js?v=3ea9d21e';
-import { pagesZip } from './raster.js?v=3ea9d21e';
-import { buildPDF } from './pdf.js?v=3ea9d21e';
-import { htmlToMd, looksLikeMd } from './md.js?v=3ea9d21e';
-import { flowMarkdown } from './flow.js?v=3ea9d21e';
-import * as store from './store.js?v=3ea9d21e';
+import { editionFile } from './editions.js?v=e91e060c';
+import { markerHeight } from './bullets.js?v=e91e060c';
+import { editColumn, closeInline, refreshInline } from './inline.js?v=e91e060c';
+import * as M from './model.js?v=e91e060c';
+import { t as tr, getLang, bindLangSwitch } from './i18n.js?v=e91e060c';
+import { initAnalytics, track } from './analytics.js?v=e91e060c';
+import { fontKey, cssFont, capHeight, xHeight, initFonts, ensureFont, fontList, hasFont, previewFont } from './fonts.js?v=e91e060c';
+import { pageDL, pageLayout, cellAt, blockJoins } from './layout.js?v=e91e060c';
+import { randomPalette } from './palette.js?v=e91e060c';
+import { pageSVG, svgInner } from './render.js?v=e91e060c';
+import { assets, importImage, registerAsset, setOnReady, makeSampleAsset, effectiveDpi, dimsOf, containZoom } from './images.js?v=e91e060c';
+import { pagesZip } from './raster.js?v=e91e060c';
+import { buildPDF } from './pdf.js?v=e91e060c';
+import { htmlToMd, looksLikeMd } from './md.js?v=e91e060c';
+import { flowMarkdown } from './flow.js?v=e91e060c';
+import * as store from './store.js?v=e91e060c';
 
 const $ = (s) => document.querySelector(s);
 const S = { doc: null, side: 0, page: 0, sel: null, view: 'pages', info: {} };
@@ -203,16 +203,25 @@ function pageHTML(si, pi, k) {
       <line class="spine" x1="${W}" y1="0" x2="${W}" y2="${sf.h}"/>${rows}</svg>`;
   } else svg = (rows) => pageSVG(dl.items, sf.w, sf.h, rows, S.doc.paper);
   const pc = (v) => (v * 100).toFixed(4) + '%';
+  const joins = blockJoins(boxes);
   let rows = '';
   for (let y = 0; y < sf.rows; y++) for (let x = 0; x < sf.cols; x++) {
     const c = rect({ x, y, w: 1, h: 1 });
     rows += `<rect class="row" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}"/>`;
   }
+  if (joins.edges.length) {
+    const id = `grid-joins-${si}-${pi}`;
+    const cutouts = joins.edges.map(({ axis, edge, start, overlap }) => axis === 'x'
+      ? `<rect x="${edge - 0.5}" y="${start}" width="1" height="${overlap}" fill="#000"/>`
+      : `<rect x="${start}" y="${edge - 0.5}" width="${overlap}" height="1" fill="#000"/>`).join('');
+    rows = `<defs><mask id="${id}" maskUnits="userSpaceOnUse"><rect width="${sf.w}" height="${sf.h}" fill="#fff"/>${cutouts}</mask></defs><g mask="url(#${id})">${rows}</g>`;
+  }
   const ov = boxes.map((bx) => {
     const b = bx.b, inf = dl.info[b.id];
     const pan = (b.type === 'image' || b.type === 'imagecap') && b.asset && S.sel === b.id;
+    const outline = [...(joins.sides.get(b.id) || [])].map(edge => `--outline-${edge}:0px;`).join('');
     return `<div class="blk${S.sel === b.id ? ' sel' : ''}${inf.overflow ? ' over' : ''}${pan ? ' pan' : ''}" data-id="${b.id}"
-      style="left:${pc(bx.x / sf.w)};top:${pc(bx.y / sf.h)};width:${pc(bx.w / sf.w)};height:${pc(bx.h / sf.h)}">
+      style="left:${pc(bx.x / sf.w)};top:${pc(bx.y / sf.h)};width:${pc(bx.w / sf.w)};height:${pc(bx.h / sf.h)};${outline}">
       <i class="grip">${tr(M.BLOCKS[b.type].name)}</i><i class="rs" data-c="br"></i><i class="rs tr" data-c="tr"></i><i class="rs bl" data-c="bl"></i><span class="badge">${badgeText(b, inf)}</span></div>`;
   }).join('');
   const hint = '';

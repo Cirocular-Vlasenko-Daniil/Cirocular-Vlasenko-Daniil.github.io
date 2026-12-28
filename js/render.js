@@ -1,7 +1,7 @@
 // Display list -> SVG (редактор, превью листа, миниатюры)
 
-import { cssFont } from './fonts.js?v=3ea9d21e';
-import { assets, fitRect, ditherURL, blurURL, srcOf } from './images.js?v=3ea9d21e';
+import { cssFont } from './fonts.js?v=e91e060c';
+import { assets, fitRect, ditherURL, blurURL, srcOf } from './images.js?v=e91e060c';
 
 const n = (v) => +v.toFixed(3);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
