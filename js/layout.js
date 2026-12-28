@@ -1,13 +1,13 @@
-import { markerPath, markerHeight } from './bullets.js?v=e91e060c';
+import { markerPath, markerHeight } from './bullets.js?v=429bee2a';
 // Движок вёрстки: документ -> список примитивов (display list) в мм.
 // Примитивы: text {x,y(базовая линия),s,key,size,fill} · rect · line · image · ph (заглушка, только редактор)
 
-import { PT, BLOCKS, textAngle, lineWidth, pageSf, getPage, pairOf, spreadBgOf, spreadGridOf, isCover, pageCount, gutterOf, creepOf } from './model.js?v=e91e060c';
-import { t } from './i18n.js?v=e91e060c';
-import { W, fontKey, avgCharW, xHeight, capHeight } from './fonts.js?v=e91e060c';
-import { parseText, countChars } from './md.js?v=e91e060c';
-import { fitRect, assets } from './images.js?v=e91e060c';
-import { qrGrid, gridPath } from './qr.js?v=e91e060c';
+import { PT, BLOCKS, textAngle, lineWidth, pageSf, getPage, pairOf, spreadBgOf, spreadGridOf, isCover, pageCount, gutterOf, creepOf } from './model.js?v=429bee2a';
+import { t } from './i18n.js?v=429bee2a';
+import { W, fontKey, avgCharW, xHeight, capHeight } from './fonts.js?v=429bee2a';
+import { parseText, countChars } from './md.js?v=429bee2a';
+import { fitRect, assets } from './images.js?v=429bee2a';
+import { qrGrid, gridPath } from './qr.js?v=429bee2a';
 
 const INK = '#000000';
 const GRAY = '#6b6b6b';
@@ -231,7 +231,7 @@ export const colText = (b, c) => (c === 0 ? b.text : b['text' + (c + 1)]) || '';
 
 // Rows follow wrapped cell content. A row that cannot fit is flagged, never
 // split across the next block. All three renderers consume the same primitives.
-function layoutTable(b, { w, h }, T, fonts, ink, paper, width) {
+function layoutTable(b, { w, h }, T, fonts, ink, paper, width, stretch) {
   const style = T[b.size === 'body' || b.size === 'large' ? b.size : 'small'];
   const total = b.weights.reduce((sum, weight) => sum + weight, 0);
   const widths = b.weights.map(weight => w * weight / total);
@@ -256,7 +256,9 @@ function layoutTable(b, { w, h }, T, fonts, ink, paper, width) {
       return { ...text, key, header, reverse };
     });
     const rowHeight = Math.max(1, ...cells.map(cell => cell.lines)) * style.lead + 2 * pad;
-    const bottom = Math.min(h, y + rowHeight);
+    // В стыкованной таблице последняя строка закрывает остаток рамки.
+    const last = r === b.cells.length - 1;
+    const bottom = stretch && last ? h : Math.min(h, y + rowHeight);
     if (bottom < y + rowHeight - 0.001) overflow = true;
     if (r > 0 && b.rules !== 'none') rule(0, y, w, y);
     let x = 0;
@@ -269,7 +271,7 @@ function layoutTable(b, { w, h }, T, fonts, ink, paper, width) {
       const xHeightOffset = cap - xHeight(key) * style.size;
       // Заголовок центрируем по группе строк после расчёта высоты всей строки.
       const textHeight = cap + Math.max(0, cell.lines - 1) * style.lead;
-      const inset = cell.header ? Math.max(0, (rowHeight - textHeight) / 2) : pad;
+      const inset = cell.header ? Math.max(0, (Math.max(rowHeight, bottom - y) - textHeight) / 2) : pad;
       const top = y + inset + xHeightOffset;
       for (const it of cell.items) {
         if (top + it.y + style.size * 0.25 > bottom || W(key, it.s, style.size) > widths[c] - 2 * pad + 0.001) {
@@ -333,7 +335,7 @@ function layoutField(b, { w, h }, stroke, width) {
 }
 
 // Возвращает {items, overflow, chars, cap, img, cols}
-export function buildBlock(b, box, ctx) {
+export function buildBlock(b, box, ctx, stretchTable = false) {
   const { T, fonts, g, editor } = ctx;
   // краска блока: основная или акцентная (b.color); выколотка остаётся цвета бумаги
   const C = colorOf(ctx, b.color);
@@ -392,7 +394,7 @@ export function buildBlock(b, box, ctx) {
         chars: colInfo.reduce((a, c) => a + c.chars, 0), cap: cap * cols,
       };
     }
-    case 'table': return layoutTable(b, box, T, fonts, C, ctx.knockFill, lineWidth(b.lineweight, ctx.format));
+    case 'table': return layoutTable(b, box, T, fonts, C, ctx.knockFill, lineWidth(b.lineweight, ctx.format), stretchTable);
     case 'field': return layoutField(b, box, C, lineWidth(b.lineweight, ctx.format));
     case 'quote': {
       const st = b.size === 'small' ? T.quoteS : b.size === 'large' ? T.quoteL : T.quote, sm = T.small;
@@ -670,13 +672,17 @@ function touchingEdge(a, b) {
 }
 
 export function blockJoins(boxes) {
-  const edges = [], sides = new Map();
+  const edges = [], sides = new Map(), vertical = new Set();
   for (const [i, a] of boxes.entries()) {
     for (const b of boxes.slice(i + 1)) {
       if (!a.b.ex && !b.b.ex) continue;
       const join = touchingEdge(a, b);
       if (!join) continue;
       edges.push(join);
+      if (join.axis === 'y') {
+        vertical.add(a.b.id);
+        vertical.add(b.b.id);
+      }
       // Убираем обводку целой стороны, только если сосед закрывает всю сторону.
       for (const box of [a, b]) {
         if (join.overlap < box[join.breadth] - EDGE_EPSILON) continue;
@@ -687,7 +693,7 @@ export function blockJoins(boxes) {
       }
     }
   }
-  return { edges, sides };
+  return { edges, sides, vertical };
 }
 
 // Подложка застыковывает сплошные заливки там, где два сглаженных края пропускают бумагу.
@@ -745,8 +751,9 @@ export function pageDL(doc, si, pi, { editor = false, print = false, bleed = nul
   const cdx = creep && L.sf.kind === 'booklet' ? creepOf(doc, si, pi) * ((pi + 1) % 2 ? -1 : 1) : 0;
   const fillLayer = items.length;
   const fills = [];
+  const stretchTables = E.boxes.some(box => box.b.type === 'table') ? blockJoins(E.boxes).vertical : null;
   for (const bx of E.boxes) {
-    const r = buildBlock(bx.b, bx, ctx);
+    const r = buildBlock(bx.b, bx, ctx, stretchTables?.has(bx.b.id));
     info[bx.b.id] = { chars: r.chars, cap: r.cap, overflow: r.overflow, img: r.img, cols: r.cols, stack: r.stack, editAreas:r.editAreas, box: bx };
     const x0 = bx.x + dx + cdx;
     if (x0 >= W || x0 + bx.w <= 0) continue; // блок целиком на другой полосе разворота

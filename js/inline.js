@@ -1,7 +1,7 @@
-import { pageCaret } from './page-caret.js?v=e91e060c';
-import { markerPath } from './bullets.js?v=e91e060c';
+import { pageCaret } from './page-caret.js?v=429bee2a';
+import { markerPath } from './bullets.js?v=429bee2a';
 // Edit one text column on the page. The project still stores ordinary mini-Markdown.
-import { parseInline } from './md.js?v=e91e060c';
+import { parseInline } from './md.js?v=429bee2a';
 
 const escape = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const bullet = /^(?:[□▪●–★✦•][ \t]?|(?:[-*+]|\d+[.)]) )/u;

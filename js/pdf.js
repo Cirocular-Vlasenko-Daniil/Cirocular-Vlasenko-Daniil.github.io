@@ -1,10 +1,10 @@
 // Выгрузка в PDF: векторный текст со встроенными шрифтами, картинки 300 dpi.
 // Режим «дом»: лист ровно A4/A3. Режим «типография»: вылеты 3 мм, TrimBox/BleedBox, метки.
 
-import { FORMATS, IMPOSITION, surface, pageCount, bookletPrint, isSquare, squareArea } from './model.js?v=e91e060c';
-import { pageDL } from './layout.js?v=e91e060c';
-import { fontBytes, glyphPath } from './fonts.js?v=e91e060c';
-import { printImage, printSilhouette, ensureLoaded } from './images.js?v=e91e060c';
+import { FORMATS, IMPOSITION, surface, pageCount, bookletPrint, isSquare, squareArea } from './model.js?v=429bee2a';
+import { pageDL } from './layout.js?v=429bee2a';
+import { fontBytes, glyphPath } from './fonts.js?v=429bee2a';
+import { printImage, printSilhouette, ensureLoaded } from './images.js?v=429bee2a';
 
 const K = 72 / 25.4;
 
