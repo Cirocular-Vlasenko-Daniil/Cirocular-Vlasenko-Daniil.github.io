@@ -3,7 +3,7 @@
 // светлота и насыщенность — по ролям, а контраст с бумагой проверяется по WCAG,
 // чтобы текст читался. Неудачные сочетания (грязный акцент, слипшиеся краски) отбрасываются.
 
-import { PAPERS } from './model.js?v=66d6c1d0';
+import { PAPERS } from './model.js?v=3ea9d21e';
 
 const RAD = Math.PI / 180;
 const rnd = (a, b) => a + Math.random() * (b - a);

@@ -1,3 +1,3 @@
-import { initAnalytics } from './analytics.js?v=66d6c1d0';
+import { initAnalytics } from './analytics.js?v=3ea9d21e';
 
 initAnalytics();

@@ -1,6 +1,6 @@
 // Модель документа, форматы и геометрия. Все размеры — в миллиметрах.
 
-import { t, getLang } from './i18n.js?v=66d6c1d0';
+import { t, getLang } from './i18n.js?v=3ea9d21e';
 
 export const PT = 25.4 / 72; // мм в одном пункте
 
@@ -397,6 +397,11 @@ function migratePage(page) {
         b.lineweight = Object.keys(LINE_WEIGHTS).find(key => LINE_WEIGHTS[key] === b.rulewidth) ?? 'M';
       }
       delete b.rulewidth;
+    }
+    if ((b.type === 'image' || b.type === 'imagecap') && b.vignette !== undefined) {
+      b.vignette = typeof b.vignette === 'number' && Number.isFinite(b.vignette)
+        ? Math.max(0, Math.min(1, b.vignette))
+        : 0;
     }
     if (b.type !== 'table') continue;
     const rows = Array.isArray(b.cells) && b.cells.length ? b.cells : [['']];

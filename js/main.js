@@ -1,19 +1,19 @@
-import { editionFile } from './editions.js?v=66d6c1d0';
-import { markerHeight } from './bullets.js?v=66d6c1d0';
-import { editColumn, closeInline, refreshInline } from './inline.js?v=66d6c1d0';
-import * as M from './model.js?v=66d6c1d0';
-import { t as tr, getLang, bindLangSwitch } from './i18n.js?v=66d6c1d0';
-import { initAnalytics, track } from './analytics.js?v=66d6c1d0';
-import { fontKey, cssFont, capHeight, xHeight, initFonts, ensureFont, fontList, hasFont, previewFont } from './fonts.js?v=66d6c1d0';
-import { pageDL, pageLayout, cellAt } from './layout.js?v=66d6c1d0';
-import { randomPalette } from './palette.js?v=66d6c1d0';
-import { pageSVG, svgInner } from './render.js?v=66d6c1d0';
-import { assets, importImage, registerAsset, setOnReady, makeSampleAsset, effectiveDpi, dimsOf, containZoom } from './images.js?v=66d6c1d0';
-import { pagesZip } from './raster.js?v=66d6c1d0';
-import { buildPDF } from './pdf.js?v=66d6c1d0';
-import { htmlToMd, looksLikeMd } from './md.js?v=66d6c1d0';
-import { flowMarkdown } from './flow.js?v=66d6c1d0';
-import * as store from './store.js?v=66d6c1d0';
+import { editionFile } from './editions.js?v=3ea9d21e';
+import { markerHeight } from './bullets.js?v=3ea9d21e';
+import { editColumn, closeInline, refreshInline } from './inline.js?v=3ea9d21e';
+import * as M from './model.js?v=3ea9d21e';
+import { t as tr, getLang, bindLangSwitch } from './i18n.js?v=3ea9d21e';
+import { initAnalytics, track } from './analytics.js?v=3ea9d21e';
+import { fontKey, cssFont, capHeight, xHeight, initFonts, ensureFont, fontList, hasFont, previewFont } from './fonts.js?v=3ea9d21e';
+import { pageDL, pageLayout, cellAt } from './layout.js?v=3ea9d21e';
+import { randomPalette } from './palette.js?v=3ea9d21e';
+import { pageSVG, svgInner } from './render.js?v=3ea9d21e';
+import { assets, importImage, registerAsset, setOnReady, makeSampleAsset, effectiveDpi, dimsOf, containZoom } from './images.js?v=3ea9d21e';
+import { pagesZip } from './raster.js?v=3ea9d21e';
+import { buildPDF } from './pdf.js?v=3ea9d21e';
+import { htmlToMd, looksLikeMd } from './md.js?v=3ea9d21e';
+import { flowMarkdown } from './flow.js?v=3ea9d21e';
+import * as store from './store.js?v=3ea9d21e';
 
 const $ = (s) => document.querySelector(s);
 const S = { doc: null, side: 0, page: 0, sel: null, view: 'pages', info: {} };
@@ -1116,6 +1116,7 @@ function blockPanel(f) {
     ${b.filter === 'dither' ? inkUI(b) : ''}
     ${b.filter === 'dither' || b.filter === 'gray' ? `<div class="fld"><label>${tr('Инверсия')}</label>${seg('data-set-invert', [[0, tr('Обычный')], [1, tr('Инверсия')]], b.invert ? 1 : 0)}</div>` : ''}
     ${b.filter === 'dither' ? `<div class="fld"><label>${tr('Зерно растра')} · ${b.grain.toFixed(2)} ${tr('мм')}</label><input type="range" min="0.15" max="1.2" step="0.05" value="${b.grain}" ${P('grain')} data-num></div>` : ''}
+    <div class="fld"><label>${tr('Виньетка')} · ${Math.round((b.vignette || 0) * 100)}%</label><input type="range" min="0" max="1" step="0.05" value="${b.vignette || 0}" ${P('vignette')} data-num aria-label="${tr('Виньетка')}"></div>
     ${b.asset && assets[b.asset] ? mark('Кадр') + zoomUI(b, S.info[b.id]?.img, `${P('zoom')} data-num`, 'fitImg') : ''}`;
   switch (b.type) {
     case 'heading':
@@ -2071,6 +2072,7 @@ insp.addEventListener('input', (e) => {
       const lab = t.previousElementSibling;
       if (t.dataset.prop === 'zoom') lab.textContent = `${tr('Масштаб')} · ${Math.round(v * 100)}%`;
       if (t.dataset.prop === 'grain') lab.textContent = `${tr('Зерно растра')} · ${v.toFixed(2)} ${tr('мм')}`;
+      if (t.dataset.prop === 'vignette') lab.textContent = `${tr('Виньетка')} · ${Math.round(v * 100)}%`;
       if (t.dataset.prop === 'qrsize') lab.textContent = `${tr('Размер области')} · ${Math.round(v * 100)}%`;
       if (t.dataset.prop === 'qrzoom') lab.textContent = `${tr('Масштаб картинки')} · ${Math.round(v * 100)}%`;
     }

@@ -220,6 +220,7 @@ export const EN = {
   'Применить ко всем страницам': 'Apply to all pages',
   'Фон страницы': 'Page background',
   'Блюр': 'Blur',
+  'Виньетка': 'Vignette',
   'Осветление': 'Fade',
   'Сдвиг ↔': 'Offset ↔',
   'Сдвиг ↕': 'Offset ↕',

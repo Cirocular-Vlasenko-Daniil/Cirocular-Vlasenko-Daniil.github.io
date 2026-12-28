@@ -1,13 +1,13 @@
-import { markerPath, markerHeight } from './bullets.js?v=66d6c1d0';
+import { markerPath, markerHeight } from './bullets.js?v=3ea9d21e';
 // Движок вёрстки: документ -> список примитивов (display list) в мм.
 // Примитивы: text {x,y(базовая линия),s,key,size,fill} · rect · line · image · ph (заглушка, только редактор)
 
-import { PT, BLOCKS, textAngle, lineWidth, pageSf, getPage, pairOf, spreadBgOf, spreadGridOf, isCover, pageCount, gutterOf, creepOf } from './model.js?v=66d6c1d0';
-import { t } from './i18n.js?v=66d6c1d0';
-import { W, fontKey, avgCharW, xHeight, capHeight } from './fonts.js?v=66d6c1d0';
-import { parseText, countChars } from './md.js?v=66d6c1d0';
-import { fitRect, assets } from './images.js?v=66d6c1d0';
-import { qrGrid, gridPath } from './qr.js?v=66d6c1d0';
+import { PT, BLOCKS, textAngle, lineWidth, pageSf, getPage, pairOf, spreadBgOf, spreadGridOf, isCover, pageCount, gutterOf, creepOf } from './model.js?v=3ea9d21e';
+import { t } from './i18n.js?v=3ea9d21e';
+import { W, fontKey, avgCharW, xHeight, capHeight } from './fonts.js?v=3ea9d21e';
+import { parseText, countChars } from './md.js?v=3ea9d21e';
+import { fitRect, assets } from './images.js?v=3ea9d21e';
+import { qrGrid, gridPath } from './qr.js?v=3ea9d21e';
 
 const INK = '#000000';
 const GRAY = '#6b6b6b';
@@ -207,7 +207,7 @@ function frame(C, b, items, phs, used, w, h, pad) {
     out.push({ t: 'rect', x: 0, y: y0, w, h: ph, fill: C });
     dy = y0 + pad;
   } else {
-    if (b.knock === 'fill') out.push({ t: 'rect', x: 0, y: 0, w, h, fill: C });
+    if (b.knock === 'fill') out.push({ t: 'rect', x: 0, y: 0, w, h, fill: C, joinFill: true });
     dy = pad + Math.max(0, h - 2 * pad - used) * k;
   }
   items.forEach((it) => out.push(shift(it, 0, dy)));
@@ -263,7 +263,7 @@ function layoutTable(b, { w, h }, T, fonts, ink, paper, width) {
     for (const [c, cell] of cells.entries()) {
       const { key } = cell;
       editAreas.push({ key:r + ':' + c, x, y, w:widths[c], h:bottom-y });
-      if (cell.reverse) items.push({ t: 'rect', x, y, w: widths[c], h: bottom - y, fill: ink });
+      if (cell.reverse) items.push({ t: 'rect', x, y, w: widths[c], h: bottom - y, fill: ink, joinFill: true });
       // layoutText aligns the x-height at the top; reserve room for capitals.
       const top = y + pad + (capHeight(key) - xHeight(key)) * style.size;
       for (const it of cell.items) {
@@ -435,7 +435,7 @@ export function buildBlock(b, box, ctx) {
         chars = countChars(b.caption || '');
         cap = capacity(bk(), sm, w, maxL * sm.lead);
       }
-      const im = { t: 'image', x: 0, y: 0, w, h: Math.max(1, ih), asset: b.asset, zoom: b.zoom, px: b.px, py: b.py, filter: b.filter, grain: b.grain, invert: !!b.invert, color: C, rot: b.rot || 0, blend: b.filter !== 'dither' ? b.blend : undefined };
+      const im = { t: 'image', x: 0, y: 0, w, h: Math.max(1, ih), asset: b.asset, zoom: b.zoom, px: b.px, py: b.py, filter: b.filter, grain: b.grain, vignette: b.vignette, invert: !!b.invert, color: C, rot: b.rot || 0, blend: b.filter !== 'dither' ? b.blend : undefined };
       if (b.asset && assets[b.asset]) items.unshift(invAfterMul(im));
       else if (editor) items.unshift({ t: 'ph', x: 0, y: 0, w, h: Math.max(1, ih), label: t('Перетащи картинку'), img: true });
       const editAreas = b.type === 'imagecap' ? [{key:'caption', x:0, y:Math.max(0,ih), w, h:h-Math.max(0,ih)}] : [];
@@ -650,6 +650,29 @@ function bleedItem(it, bl) {
   };
 }
 
+// На дробной координате два соседних прямоугольника сглаживаются независимо.
+// Подкладываем краску только там, где соприкасаются две сплошные заливки одного цвета.
+function fillSeams(rects) {
+  const seams = [];
+  for (const [i, a] of rects.entries()) {
+    for (const b of rects.slice(i + 1)) {
+      if (a.fill !== b.fill) continue;
+      for (const [axis, length, cross, breadth] of [['x', 'w', 'y', 'h'], ['y', 'h', 'x', 'w']]) {
+        const edge = Math.max(a[axis], b[axis]);
+        const end = Math.min(a[axis] + a[length], b[axis] + b[length]);
+        if (Math.abs(end - edge) > 1e-6) continue;
+        const start = Math.max(a[cross], b[cross]);
+        const overlap = Math.min(a[cross] + a[breadth], b[cross] + b[breadth]) - start;
+        const inset = Math.min(0.5, a[length], b[length]);
+        if (overlap <= 1e-6 || inset <= 1e-6) continue;
+        seams.push({ t: 'rect', [axis]: edge - inset, [length]: 2 * inset,
+          [cross]: start, [breadth]: overlap, fill: a.fill });
+      }
+    }
+  }
+  return seams;
+}
+
 export function pageDL(doc, si, pi, { editor = false, print = false, bleed = null, creep = false } = {}) {
   const L = singleLayout(doc, si, pi); // геометрия самой полосы: фон, колонтитулы
   const pair = spreadGridOf(doc, si, pi);
@@ -687,18 +710,26 @@ export function pageDL(doc, si, pi, { editor = false, print = false, bleed = nul
   const W = L.sf.w;
   // компенсация выползания (брошюра, домашняя печать): содержимое — к корешку, фон на месте
   const cdx = creep && L.sf.kind === 'booklet' ? creepOf(doc, si, pi) * ((pi + 1) % 2 ? -1 : 1) : 0;
+  const fillLayer = items.length;
+  const fills = [];
   for (const bx of E.boxes) {
     const r = buildBlock(bx.b, bx, ctx);
     info[bx.b.id] = { chars: r.chars, cap: r.cap, overflow: r.overflow, img: r.img, cols: r.cols, stack: r.stack, editAreas:r.editAreas, box: bx };
     const x0 = bx.x + dx + cdx;
     if (x0 >= W || x0 + bx.w <= 0) continue; // блок целиком на другой полосе разворота
     const its = r.items.map((it) => shift(it, x0, bx.y));
+    for (const it of its) {
+      if (!it.joinFill) continue;
+      const x = Math.max(0, it.x), right = Math.min(W, it.x + it.w);
+      if (right > x) fills.push({ ...it, x, w: right - x });
+    }
     // блок через корешок: каждая полоса рисует свою часть, обрезая по своему краю
     const target = editor ? [] : items;
     if (editor) items.push({ t:'editorBlock', id:bx.b.id, items:target });
     if (x0 < 0 || x0 + bx.w > W) target.push({ t: 'group', clip: { x: 0, y: 0, w: W, h: L.sf.h }, items: its });
     else target.push(...its);
   }
+  items.splice(fillLayer, 0, ...fillSeams(fills));
   if (L.sf.kind !== 'poster') items.push(...colontitles(doc, L, pi, pageCount(doc, si)).map((it) => (cdx ? shift(it, cdx, 0) : it)));
   return { L, E, items, info };
 }

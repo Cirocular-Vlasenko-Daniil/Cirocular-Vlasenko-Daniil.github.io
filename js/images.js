@@ -109,7 +109,7 @@ export const hasAlpha = (id) => !!assets[id]?.src.startsWith('data:image/png');
 // Есть ли в кадре прозрачные места: своя прозрачность картинки или масштаб меньше рамки
 // (лого целиком — по краям пусто). Тогда кадр кодируем в PNG, иначе JPEG закрасил бы их чёрным
 function transparent(it) {
-  if (hasAlpha(it.asset)) return true;
+  if (it.vignette > 0 || hasAlpha(it.asset)) return true;
   const a = assets[it.asset];
   if (!a) return false;
   const d = dimsOf(it.asset, it.rot), r = frameRect(it, d.w, d.h);
@@ -244,14 +244,54 @@ function atkinson(c, invert = false, color = '#000000') {
 
 const ditherCells = (it) => [Math.max(8, Math.round(it.w / it.grain)), Math.max(8, Math.round(it.h / it.grain))];
 
+// Плавное затухание к краям рамки. В растре порог Баера убирает целые точки.
+const VIGNETTE_THRESHOLDS = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+];
+
+function applyVignette(c, amount, dither = false) {
+  if (!(amount > 0)) return c;
+  const { width, height } = c;
+  const band = Math.min(width, height) * 0.34 * amount;
+  const coverage = (size) => Float32Array.from({ length: size }, (_, i) => {
+    const distance = Math.min(i, size - 1 - i);
+    const t = Math.min(1, distance / band);
+    return t * t * (3 - 2 * t);
+  });
+  const horizontal = coverage(width), vertical = coverage(height);
+  const x = c.getContext('2d');
+  const pixels = x.getImageData(0, 0, width, height);
+  for (let row = 0; row < height; row++) {
+    for (let col = 0; col < width; col++) {
+      const alpha = (row * width + col) * 4 + 3;
+      const opacity = horizontal[col] * vertical[row];
+      if (dither) {
+        if (opacity * 16 <= VIGNETTE_THRESHOLDS[row % 4][col % 4] + 0.5) pixels.data[alpha] = 0;
+      } else {
+        pixels.data[alpha] *= opacity;
+      }
+    }
+  }
+  x.putImageData(pixels, 0, 0);
+  return c;
+}
+
+function ditherFrame(im, it, cw, ch) {
+  const frame = atkinson(drawCrop(im, it, cw, ch), it.invert, it.color);
+  return applyVignette(frame, it.vignette, true);
+}
+
 const dcache = new Map();
 export function ditherURL(it) {
-  const key = ['d', it.asset, it.w.toFixed(2), it.h.toFixed(2), it.zoom, it.px.toFixed(3), it.py.toFixed(3), it.grain, it.blur || 0, it.invert ? 1 : 0, it.color || '', norm(it.rot)].join('|');
+  const key = ['d', it.asset, it.w.toFixed(2), it.h.toFixed(2), it.zoom, it.px.toFixed(3), it.py.toFixed(3), it.grain, it.blur || 0, it.vignette || 0, it.invert ? 1 : 0, it.color || '', norm(it.rot)].join('|');
   if (dcache.has(key)) return dcache.get(key);
   const im = srcOf(it.asset, it.rot)?.el;
   if (!im) return null;
   const [cw, ch] = ditherCells(it);
-  const src = atkinson(drawCrop(im, it, cw, ch), it.invert, it.color);
+  const src = ditherFrame(im, it, cw, ch);
   // Увеличиваем «по соседним пикселям» сами: Safari игнорирует image-rendering: pixelated
   // у <image> внутри SVG и сглаживает маленькую картинку. При 8–12 px на точку растра
   // сглаживание браузера приходится на доли пикселя и не видно.
@@ -272,7 +312,7 @@ export function ditherURL(it) {
 
 // Превью размытой картинки (цвет/Ч-Б) — тем же кодом, что и для печати, ~6 px/мм
 export function blurURL(it) {
-  const key = ['b', it.asset, it.w.toFixed(2), it.h.toFixed(2), it.zoom, it.px.toFixed(3), it.py.toFixed(3), it.blur, it.filter, norm(it.rot), it.invert ? 1 : 0, it.invMul ? 1 : 0].join('|');
+  const key = ['b', it.asset, it.w.toFixed(2), it.h.toFixed(2), it.zoom, it.px.toFixed(3), it.py.toFixed(3), it.blur, it.vignette || 0, it.filter, norm(it.rot), it.invert ? 1 : 0, it.invMul ? 1 : 0].join('|');
   if (dcache.has(key)) return dcache.get(key);
   const im = srcOf(it.asset, it.rot)?.el;
   if (!im) return null;
@@ -280,6 +320,7 @@ export function blurURL(it) {
   const c = drawCrop(im, it, Math.round(it.w * k), Math.round(it.h * k));
   if (it.filter === 'gray') toGray(c, it.invert);
   if (it.invMul) hardAlpha(c);
+  applyVignette(c, it.vignette);
   const url = transparent(it) ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.9);
   if (dcache.size > 80) dcache.delete(dcache.keys().next().value);
   dcache.set(key, url);
@@ -340,7 +381,7 @@ const toBytes = (c, type, q) =>
 export async function printImage(it, dpi = 300) {
   const im = rotateEl(await loadImg(it.asset), it.rot);
   if (it.filter === 'dither') {
-    const src = atkinson(drawCrop(im, it, ...ditherCells(it)), it.invert, it.color);
+    const src = ditherFrame(im, it, ...ditherCells(it));
     const f = Math.max(1, Math.ceil((it.w / 25.4) * dpi / src.width));
     const c = document.createElement('canvas');
     c.width = src.width * f; c.height = src.height * f;
@@ -364,6 +405,7 @@ export async function printImage(it, dpi = 300) {
     x.fillStyle = it.fadeTo || '#ffffff';
     x.fillRect(0, 0, c.width, c.height);
   }
+  applyVignette(c, it.vignette);
   if (transparent(it)) return { kind: 'png', bytes: await toBytes(c, 'image/png') };
   return { kind: 'jpg', bytes: await toBytes(c, 'image/jpeg', 0.92) };
 }
@@ -373,11 +415,11 @@ export async function printImage(it, dpi = 300) {
 export function imageCanvas(it, k) {
   const im = srcOf(it.asset, it.rot)?.el;
   if (!im) return null;
-  if (it.filter === 'dither') return atkinson(drawCrop(im, it, ...ditherCells(it)), it.invert, it.color);
+  if (it.filter === 'dither') return ditherFrame(im, it, ...ditherCells(it));
   const c = drawCrop(im, it, Math.max(1, Math.round(it.w * k)), Math.max(1, Math.round(it.h * k)));
   if (it.filter === 'gray') toGray(c, it.invert);
   if (it.invMul) hardAlpha(c);
-  return c;
+  return applyVignette(c, it.vignette);
 }
 
 // Белый силуэт уже готового кадра (для инверсии после умножения)
@@ -400,7 +442,7 @@ export async function printSilhouette(it, dpi = 300) {
   x.globalCompositeOperation = 'source-in';
   x.fillStyle = '#fff';
   x.fillRect(0, 0, c.width, c.height);
-  return toBytes(c, 'image/png');
+  return toBytes(applyVignette(c, it.vignette), 'image/png');
 }
 
 // Эффективное разрешение в печати (для предупреждения «мелкая картинка»)

@@ -1,7 +1,7 @@
 // Display list -> SVG (редактор, превью листа, миниатюры)
 
-import { cssFont } from './fonts.js?v=66d6c1d0';
-import { assets, fitRect, ditherURL, blurURL, srcOf } from './images.js?v=66d6c1d0';
+import { cssFont } from './fonts.js?v=3ea9d21e';
+import { assets, fitRect, ditherURL, blurURL, srcOf } from './images.js?v=3ea9d21e';
 
 const n = (v) => +v.toFixed(3);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -26,7 +26,7 @@ function image(it) {
       ? `<image href="${url}" ${box} preserveAspectRatio="none" image-rendering="optimizeSpeed" style="image-rendering:pixelated"/>`
       : `<rect ${box} fill="#eee"/>`;
   }
-  if (it.blur > 0) {
+  if (it.blur > 0 || it.vignette > 0) {
     const url = blurURL(it);
     return url ? `<image href="${url}" ${box} preserveAspectRatio="none"/>` : `<rect ${box} fill="#eee"/>`;
   }

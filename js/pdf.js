@@ -1,10 +1,10 @@
 // Выгрузка в PDF: векторный текст со встроенными шрифтами, картинки 300 dpi.
 // Режим «дом»: лист ровно A4/A3. Режим «типография»: вылеты 3 мм, TrimBox/BleedBox, метки.
 
-import { FORMATS, IMPOSITION, surface, pageCount, bookletPrint, isSquare, squareArea } from './model.js?v=66d6c1d0';
-import { pageDL } from './layout.js?v=66d6c1d0';
-import { fontBytes, glyphPath } from './fonts.js?v=66d6c1d0';
-import { printImage, printSilhouette, ensureLoaded } from './images.js?v=66d6c1d0';
+import { FORMATS, IMPOSITION, surface, pageCount, bookletPrint, isSquare, squareArea } from './model.js?v=3ea9d21e';
+import { pageDL } from './layout.js?v=3ea9d21e';
+import { fontBytes, glyphPath } from './fonts.js?v=3ea9d21e';
+import { printImage, printSilhouette, ensureLoaded } from './images.js?v=3ea9d21e';
 
 const K = 72 / 25.4;
 
@@ -28,7 +28,7 @@ export async function buildPDF(doc, o) {
 
   // одна и та же картинка (общий фон обложек рисуется на обеих полосах) встраивается один раз
   const imgs = new Map();
-  const imgKey = (it) => JSON.stringify([it.asset, it.w, it.h, it.zoom, it.px, it.py, it.filter, it.grain, it.blur, it.invert, it.color, it.rot, it.fade, it.fadeTo]);
+  const imgKey = (it) => JSON.stringify([it.asset, it.w, it.h, it.zoom, it.px, it.py, it.filter, it.grain, it.blur, it.vignette, it.invert, it.color, it.rot, it.fade, it.fadeTo]);
   const embed = async (it, r) => {
     const k = imgKey(it);
     if (!imgs.has(k)) imgs.set(k, r.kind === 'png' ? await pdf.embedPng(r.bytes) : await pdf.embedJpg(r.bytes));
